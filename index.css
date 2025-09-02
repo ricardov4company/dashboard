@@ -1,0 +1,678 @@
+:root {
+    /* New Color Palette Inspired by Image */
+    --accent-blue: #3B82F6; /* Main accent color (e.g., Tailwind blue-500) */
+    --accent-blue-dark: #2563EB; /* Darker shade for hovers (e.g., Tailwind blue-600) */
+    --accent-teal: #14B8A6; /* Secondary accent (e.g., Tailwind teal-500) */
+    --accent-orange: #F97316; /* Tertiary accent (e.g., Tailwind orange-500) */
+    --accent-purple: #8B5CF6; /* Optional accent (e.g., Tailwind violet-500) */
+
+    --page-bg: #F0F4F8; /* Light blue-gray background (e.g., Slate-100/Blue-gray-100) */
+    --card-bg: #ffffff;
+    --text-color-primary: #1E293B; /* Darker gray for text (e.g., Slate-700) */
+    --text-color-secondary: #475569; /* Medium gray for secondary text (e.g., Slate-600) */
+    --text-color-light: #ffffff;
+    --border-color: #E2E8F0; /* Lighter border color (e.g., Slate-300) */
+    
+    --green-increase: #22C55E; /* Tailwind green-500 */
+    --red-decrease: #EF4444; /* Tailwind red-500 */
+
+    --top-filters-height: 70px; /* Can be adjusted */
+
+    /* Chart Colors (used for pie charts now) */
+    --pie-color-1: var(--accent-blue);
+    --pie-color-2: var(--accent-orange);
+    --pie-color-3: var(--accent-teal);
+    --pie-color-4: var(--accent-purple);
+
+
+    --line-chart-tooltip-bg: rgba(30, 41, 59, 0.85); /* Darker tooltip bg */
+    --line-chart-tooltip-text: var(--text-color-light);
+
+    --table-header-bg: #F8FAFC;
+    --table-row-hover-bg: #F1F5F9;
+
+    /* Custom Calendar Colors */
+    --calendar-day-temp-start-bg: var(--accent-blue);
+    --calendar-day-temp-start-text: var(--text-color-light);
+    --calendar-day-temp-end-border: var(--accent-orange);
+    --calendar-day-temp-end-text: var(--text-color-primary); /* Orange border, so text can be dark */
+    --calendar-day-in-temp-range-bg: #DBEAFE; /* Tailwind blue-100 */
+    --calendar-day-today-border: var(--accent-orange);
+    --calendar-day-hover-bg: #EFF6FF; /* Tailwind blue-50 */
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--page-bg); 
+    color: var(--text-color-primary);
+    line-height: 1.6;
+    overflow-x: hidden;
+}
+
+.dashboard-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.content-area {
+    flex-grow: 1;
+    margin-left: 0;
+    padding: 0; 
+    background-color: var(--page-bg);
+}
+
+/* Top Filters Bar */
+.top-filters {
+    background-color: var(--card-bg);
+    color: var(--text-color-primary);
+    padding: 1rem 1.5rem;
+    min-height: var(--top-filters-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.07);
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border-color);
+}
+.filter-title-section {
+    margin-right: auto;
+    padding: 0.5rem 0;
+}
+.filter-main-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--text-color-secondary);
+}
+
+.filter-controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding: 0.5rem 0;
+}
+
+.client-filter select, 
+.date-preset-filter select, 
+.filter-button {
+    background: #F8FAFC;
+    border: 1px solid var(--border-color);
+    color: var(--text-color-primary);
+    padding: 0.5rem 0.8rem;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.filter-button:hover {
+    background-color: #F1F5F9;
+    border-color: #94A3B8;
+}
+.filter-button i {
+    margin-right: 0.5em;
+    color: var(--accent-blue);
+}
+
+/* Custom Date Range Picker Styles */
+.custom-date-range-picker-container {
+    position: relative;
+}
+
+#customDateRangeTriggerBtn {
+    min-width: 220px; 
+    justify-content: flex-start;
+}
+#customDateRangeTriggerBtn i {
+    color: var(--text-color-secondary); 
+}
+
+.custom-calendar-popover {
+    position: absolute;
+    top: calc(100% + 8px); 
+    right: 0; 
+    width: 320px; 
+    z-index: 100;
+    padding: 1rem;
+    /* card-style provides background, border, shadow */
+}
+.custom-calendar-popover[hidden] {
+    display: none !important;
+}
+
+.custom-calendar-popover .popover-arrow {
+    position: absolute;
+    top: -5px;
+    right: 20px; 
+    width: 10px;
+    height: 10px;
+    background-color: var(--card-bg);
+    border-left: 1px solid var(--border-color);
+    border-top: 1px solid var(--border-color);
+    transform: rotate(45deg);
+}
+
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border-color);
+}
+.calendar-month-year {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-color-primary);
+}
+.calendar-nav-btn {
+    background: transparent;
+    border: none;
+    font-size: 1.2rem;
+    color: var(--text-color-secondary);
+    cursor: pointer;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+}
+.calendar-nav-btn:hover {
+    background-color: var(--page-bg);
+    color: var(--accent-blue);
+}
+
+.calendar-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-color-secondary);
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid var(--border-color);
+}
+.calendar-weekdays span {
+    padding: 0.25rem 0;
+}
+
+.calendar-days-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+}
+.calendar-day {
+    padding: 0.5rem 0;
+    text-align: center;
+    font-size: 0.85rem;
+    cursor: pointer;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    transition: background-color 0.1s ease, border-color 0.1s ease, color 0.1s ease;
+    min-height: 32px; /* Ensure consistent height */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: transparent; /* Default background */
+    color: var(--text-color-primary); /* Default text color */
+}
+.calendar-day.disabled {
+    color: #9CA3AF; /* Tailwind gray-400 */
+    cursor: default;
+    background-color: transparent !important; 
+    border-color: transparent !important;
+}
+.calendar-day:not(.disabled):hover {
+    background-color: var(--calendar-day-hover-bg);
+    border-color: var(--accent-blue);
+}
+.calendar-day.today {
+    border-color: var(--calendar-day-today-border);
+    font-weight: bold;
+}
+
+.calendar-day.day-temp-start {
+    background-color: var(--calendar-day-temp-start-bg) !important;
+    color: var(--calendar-day-temp-start-text) !important;
+    border-color: var(--accent-blue-dark) !important;
+}
+
+.calendar-day.day-temp-end {
+    /* If start and end are same, temp-start takes precedence for background */
+    background-color: var(--card-bg); /* Default background, border shows selection */
+    color: var(--calendar-day-temp-end-text) !important;
+    border: 2px solid var(--calendar-day-temp-end-border) !important; /* Use border for end */
+}
+/* If start and end are same, temp-start style should dominate */
+.calendar-day.day-temp-start.day-temp-end {
+    background-color: var(--calendar-day-temp-start-bg) !important;
+    color: var(--calendar-day-temp-start-text) !important;
+    border-color: var(--accent-blue-dark) !important;
+}
+
+
+.calendar-day.day-in-temp-range {
+    background-color: var(--calendar-day-in-temp-range-bg) !important;
+    color: var(--text-color-primary) !important; /* Text color for in-range days */
+    border-radius: 0; /* Remove individual radius for in-range days */
+    border-color: transparent !important;
+}
+
+/* Adjust radius for start/end of a multi-day range when in-range styling is also applied */
+.calendar-day.day-temp-start.day-in-temp-range:not(.day-temp-end) {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+.calendar-day.day-temp-end.day-in-temp-range:not(.day-temp-start) {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+
+.calendar-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-color);
+}
+.calendar-footer .button-primary,
+.calendar-footer .button-secondary {
+    padding: 0.4rem 0.8rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    border: 1px solid transparent;
+}
+.calendar-footer .button-primary {
+    background-color: var(--accent-blue);
+    color: var(--text-color-light);
+}
+.calendar-footer .button-primary:hover {
+    background-color: var(--accent-blue-dark);
+}
+.calendar-footer .button-secondary {
+    background-color: #E2E8F0;
+    color: var(--text-color-primary);
+    border-color: #CBD5E1;
+}
+.calendar-footer .button-secondary:hover {
+    background-color: #CBD5E1;
+}
+
+/* --- Main Content & Tabs --- */
+.main-content {
+    padding: 1.5rem;
+}
+
+.tabs {
+    display: flex;
+    border-bottom: 2px solid var(--border-color);
+    margin-bottom: 1.5rem;
+}
+
+.tab-item {
+    padding: 0.75rem 1.5rem;
+    cursor: pointer;
+    background-color: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text-color-secondary);
+    transition: color 0.2s ease, border-color 0.2s ease;
+    margin-bottom: -2px; /* Overlap the main border */
+}
+
+.tab-item:hover {
+    color: var(--accent-blue);
+}
+
+.tab-item.active {
+    color: var(--accent-blue);
+    font-weight: 600;
+    border-color: var(--accent-blue);
+}
+
+.tab-panel {
+    display: none;
+}
+.tab-panel.active {
+    display: block;
+}
+
+/* Make existing sections have no extra margin/padding since main-content now has it */
+.unified-media-summary, .sales-summary {
+    padding: 0;
+    margin: 0;
+}
+
+/* Section Titles */
+.section-main-title {
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: var(--text-color-primary);
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--accent-blue);
+    display: inline-block;
+}
+
+.subsection-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-color-primary);
+    margin-bottom: 1rem;
+}
+
+
+/* Global KPI Cards */
+.global-kpi-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.global-kpi-card {
+    background-color: var(--card-bg);
+    padding: 1.25rem;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border: 1px solid var(--border-color);
+    text-align: center;
+}
+
+.global-kpi-label {
+    font-size: 0.9rem;
+    color: var(--text-color-secondary);
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    font-weight: 500;
+}
+
+.global-kpi-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--text-color-primary);
+    line-height: 1.2;
+}
+
+/* Common Card Style */
+.card-style {
+    background-color: var(--card-bg);
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border: 1px solid var(--border-color);
+}
+
+/* Summary Content Wrapper (Table and PIE/Funnel Charts) */
+.summary-content-wrapper {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap; 
+    margin-bottom: 1.5rem;
+}
+
+.summary-table-container {
+    flex: 3; 
+    min-width: 300px; 
+}
+
+/* Container for PIE charts */
+.summary-charts-container {
+    flex: 2; 
+    display: flex;
+    gap: 1.5rem; 
+    flex-wrap: wrap; 
+    align-content: flex-start; 
+}
+
+.summary-charts-container .pie-chart-card { 
+    flex: 1 1 calc(50% - 0.75rem); 
+    min-width: 280px; 
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+
+/* Media Summary Table */
+.table-responsive {
+    overflow-x: auto; 
+}
+
+.media-summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.media-summary-table th,
+.media-summary-table td {
+    padding: 0.75rem 0.5rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.media-summary-table th {
+    background-color: var(--table-header-bg);
+    font-weight: 600;
+    color: var(--text-color-secondary);
+    text-transform: uppercase;
+    font-size: 0.8rem;
+}
+
+.media-summary-table th:nth-child(n+2), 
+.media-summary-table td:nth-child(n+2) { 
+    text-align: right;
+}
+
+.media-summary-table tbody tr:hover {
+    background-color: var(--table-row-hover-bg);
+}
+
+.media-summary-table .grand-total-row {
+    font-weight: bold;
+    background-color: #F0F4F8; 
+}
+.media-summary-table .grand-total-row td {
+    color: var(--text-color-primary);
+}
+
+
+/* Wrapper for Daily Platform Line Charts */
+.daily-platform-charts-wrapper {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap; 
+    width: 100%;
+}
+
+/* Daily Conversion Value Line Chart (per platform) */
+.line-chart-section { 
+    flex: 1 1 calc(50% - 0.75rem); 
+    min-width: 250px; 
+}
+
+.line-chart-area {
+    width: 100%;
+    height: 270px;
+    margin-bottom: 1rem;
+    position: relative; 
+}
+
+.line-chart-area svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.line-chart-area .axis line,
+.line-chart-area .axis path {
+    stroke: var(--border-color);
+    stroke-width: 1;
+    shape-rendering: crispEdges;
+}
+
+.line-chart-area .axis text {
+    fill: var(--text-color-secondary);
+    font-size: 0.75rem;
+}
+
+.line-chart-area .grid-line {
+    stroke: var(--border-color);
+    stroke-dasharray: 2,2;
+    stroke-width: 0.5;
+}
+
+.line-chart-area .line-path {
+    fill: none;
+    stroke-width: 2px;
+}
+
+.line-chart-area .data-point {
+    stroke-width: 1.5px;
+    stroke: var(--card-bg); 
+}
+.line-chart-area .data-point:hover,
+.line-chart-area .data-point:focus {
+    r: 6px; 
+    opacity: 0.8;
+    outline: none;
+}
+
+.line-chart-legend { 
+    display: flex;
+    justify-content: center; 
+    align-items: center;
+    gap: 1.5rem; 
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+}
+.line-chart-legend .legend-item {
+     margin-bottom: 0; 
+}
+
+/* Pie Chart Styles */
+.chart-title { 
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-color-primary);
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+.pie-chart-area { 
+    width: 100%;
+    max-width: 200px; 
+    height: auto;
+    aspect-ratio: 1 / 1; 
+    margin-bottom: 1rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.pie-chart-area svg {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+}
+.pie-chart-area svg path:focus,
+.pie-chart-area svg path:hover {
+    opacity: 0.85;
+    outline: 2px solid var(--accent-blue-dark);
+    outline-offset: 1px;
+}
+
+
+.pie-chart-legend { 
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start; 
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    width: 100%;
+    padding-left: 1rem; 
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+}
+
+.legend-color-box {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    margin-right: 0.5rem;
+    display: inline-block;
+}
+
+.legend-label {
+    color: var(--text-color-secondary);
+}
+
+/* --- Sales Tab Specific Styles --- */
+.funnel-chart-container {
+    flex: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 350px;
+}
+.funnel-chart-area {
+    width: 100%;
+    max-width: 550px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.funnel-stage {
+    position: relative;
+    background-color: var(--accent-blue);
+    color: var(--text-color-light);
+    padding: 0.75rem 1rem;
+    text-align: center;
+    border-radius: 4px;
+    transition: width 0.4s ease-in-out;
+    display: flex; 
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 50px;
+}
+.funnel-stage-label {
+    font-weight: 600;
+    line-height: 1.3;
+}
+.funnel-stage-value {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+.funnel-stage:nth-child(2) { background-color: #5FA5F8; }
+.funnel-stage:nth-child(3) { background-color: #8FC1F9; color: var(--text-color-primary); }
+.funnel-stage:nth-child(4) { background-color: #BDE0FB; color: var(--text-color-primary); }
+
+/* Tooltip */
+.chart-tooltip {
+    position: fixed; 
+    background-color: var(--line-chart-tooltip-bg);
+    color: var(--line-chart-tooltip-text);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    pointer-events: none; 
+    opacity: 0;
+    transition: opacity 0.2s ease-out;
+}

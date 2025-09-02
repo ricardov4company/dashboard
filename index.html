@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Campanhas de Marketing</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="index.css">
+    <meta name="description" content="Dashboard visual para análise de dados de campanhas de marketing.">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <div class="content-area">
+            <header class="top-filters">
+                <div class="filter-title-section">
+                    <span class="filter-main-title">FILTRO DE DADOS</span>
+                </div>
+                <div class="filter-controls">
+                    <div class="filter-group client-filter">
+                        <label for="clientSelect" class="sr-only">Selecionar Cliente</label>
+                        <select id="clientSelect" aria-label="Selecionar Cliente">
+                            <!-- Opções populadas pelo TypeScript -->
+                        </select>
+                    </div>
+                    <div class="filter-group date-preset-filter">
+                        <label for="dateRangePresetSelect" class="sr-only">Selecionar Período Predefinido</label>
+                        <select id="dateRangePresetSelect" aria-label="Selecionar Período Predefinido">
+                            <!-- Opções populadas pelo TypeScript -->
+                        </select>
+                    </div>
+                    <div class="custom-date-range-picker-container">
+                        <button id="customDateRangeTriggerBtn" class="filter-button" aria-haspopup="true" aria-expanded="false">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span id="customDateRangeTriggerText">Selecionar Período</span>
+                        </button>
+                        <div id="customCalendarPopover" class="custom-calendar-popover card-style" hidden>
+                            <div class="popover-arrow"></div>
+                            <div class="calendar-header">
+                                <button id="prevMonthBtn" class="calendar-nav-btn" aria-label="Mês anterior">&lt;</button>
+                                <div id="calendarMonthYear" class="calendar-month-year" aria-live="polite">Janeiro 2024</div>
+                                <button id="nextMonthBtn" class="calendar-nav-btn" aria-label="Próximo mês">&gt;</button>
+                            </div>
+                            <div class="calendar-weekdays">
+                                <span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span>
+                            </div>
+                            <div id="calendarDaysGrid" class="calendar-days-grid">
+                                <!-- Dias serão populados pelo TypeScript -->
+                            </div>
+                            <div class="calendar-footer">
+                                <button id="clearCustomDateBtn" class="button-secondary button-small">Limpar</button>
+                                <button id="applyCustomDateBtn" class="button-primary button-small">Aplicar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <nav class="tabs">
+                    <button class="tab-item active" id="campaignsTabBtn" role="tab" aria-controls="campaignsPanel" aria-selected="true">Métricas de Campanhas</button>
+                    <button class="tab-item" id="salesTabBtn" role="tab" aria-controls="salesPanel" aria-selected="false">Métricas de Vendas</button>
+                </nav>
+
+                <div class="tab-panel active" id="campaignsPanel" role="tabpanel" aria-labelledby="campaignsTabBtn">
+                    <section class="unified-media-summary" id="unifiedMediaSummarySection">
+                        <h2 class="section-main-title">Sumário de Mídia</h2>
+
+                        <div class="global-kpi-summary-grid" id="globalKpiSummary">
+                            <div class="global-kpi-card" id="global-investment">
+                                <div class="global-kpi-label">Investimento Total</div>
+                                <div class="global-kpi-value">R$ 0,00</div>
+                            </div>
+                            <div class="global-kpi-card" id="global-impressions">
+                                <div class="global-kpi-label">Impressões Totais</div>
+                                <div class="global-kpi-value">0</div>
+                            </div>
+                            <div class="global-kpi-card" id="global-clicks">
+                                <div class="global-kpi-label">Cliques Totais</div>
+                                <div class="global-kpi-value">0</div>
+                            </div>
+                            <div class="global-kpi-card" id="global-conversions">
+                                <div class="global-kpi-label">Conversões Totais</div>
+                                <div class="global-kpi-value">0</div>
+                            </div>
+                        </div>
+
+                        <div class="summary-content-wrapper"> <!-- Table and PIE Charts -->
+                            <div class="summary-table-container card-style">
+                                <h3 class="subsection-title">Detalhamento por Canal</h3>
+                                <div class="table-responsive">
+                                    <table id="mediaSummaryTable" class="media-summary-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Canal</th>
+                                                <th>Investimento</th>
+                                                <th>Impressões</th>
+                                                <th>Alcance</th>
+                                                <th>Cliques</th>
+                                                <th>CTR</th>
+                                                <th>CPC</th>
+                                                <th>CPM</th>
+                                                <th>Conversões</th>
+                                                <th>Custo por Conversão</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <!-- Rows for Meta Ads, Google Ads, Grand Totals -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="summary-charts-container"> <!-- PIE Charts container -->
+                                <div class="pie-chart-card card-style" id="investmentByPlatformChartContainer">
+                                    <h3 class="chart-title">Investimento por Plataforma</h3>
+                                    <div class="pie-chart-area" id="investmentPieChart">
+                                        <!-- Pie chart SVG will go here -->
+                                    </div>
+                                    <div class="pie-chart-legend" id="investmentPieLegend">
+                                        <!-- Legend items -->
+                                    </div>
+                                </div>
+                                <div class="pie-chart-card card-style" id="conversionsByPlatformChartContainer">
+                                    <h3 class="chart-title">Conversões por Plataforma</h3>
+                                    <div class="pie-chart-area" id="conversionsPieChart">
+                                        <!-- Pie chart SVG will go here -->
+                                    </div>
+                                    <div class="pie-chart-legend" id="conversionsPieLegend">
+                                        <!-- Legend items -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Daily platform LINE charts now go here, below table and pie charts -->
+                        <div class="daily-platform-charts-wrapper">
+                            <div class="line-chart-section card-style" id="dailyGoogleCPVCChartSection">
+                                <h3 class="subsection-title chart-title">Custo por Conversão Diário (Google Ads)</h3>
+                                <div class="line-chart-area" id="dailyGoogleCPVCChart">
+                                    <!-- SVG Line chart for Google Ads will go here -->
+                                </div>
+                                <div class="line-chart-legend" id="dailyGoogleCPVCLegend">
+                                    <!-- Legend items for Google Ads line chart -->
+                                </div>
+                            </div>
+                            <div class="line-chart-section card-style" id="dailyMetaCPVCChartSection">
+                                <h3 class="subsection-title chart-title">Custo por Conversão Diário (Meta Ads)</h3>
+                                <div class="line-chart-area" id="dailyMetaCPVCChart">
+                                    <!-- SVG Line chart for Meta Ads will go here -->
+                                </div>
+                                <div class="line-chart-legend" id="dailyMetaCPVCLegend">
+                                    <!-- Legend items for Meta Ads line chart -->
+                                </div>
+                            </div>
+                        </div>
+                         <div class="review-campaigns-footer">
+                            Selecione para ver o Review das Campanhas
+                        </div>
+                    </section>
+                </div>
+
+                <div class="tab-panel" id="salesPanel" role="tabpanel" aria-labelledby="salesTabBtn" hidden>
+                    <section class="sales-summary" id="salesSummarySection">
+                        <h2 class="section-main-title">Sumário de Vendas</h2>
+                        <div class="global-kpi-summary-grid" id="salesKpiSummary">
+                            <div class="global-kpi-card" id="sales-mqls">
+                                <div class="global-kpi-label">MQLs Totais</div>
+                                <div class="global-kpi-value">0</div>
+                            </div>
+                            <div class="global-kpi-card" id="sales-sals">
+                                <div class="global-kpi-label">SALs Totais</div>
+                                <div class="global-kpi-value">0</div>
+                            </div>
+                             <div class="global-kpi-card" id="sales-sqls">
+                                <div class="global-kpi-label">SQLs Totais</div>
+                                <div class="global-kpi-value">0</div>
+                            </div>
+                            <div class="global-kpi-card" id="sales-sales">
+                                <div class="global-kpi-label">Vendas Totais</div>
+                                <div class="global-kpi-value">0</div>
+                            </div>
+                        </div>
+
+                        <div class="summary-content-wrapper">
+                            <div class="summary-table-container card-style">
+                                <h3 class="subsection-title">Detalhamento de Métricas</h3>
+                                <div class="table-responsive">
+                                    <table id="salesSummaryTable" class="media-summary-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Métrica</th>
+                                                <th>Total</th>
+                                                <th>Custo por Métrica</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <!-- Rows for MQL, SAL, SQL, Sales -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="funnel-chart-container card-style">
+                                 <h3 class="subsection-title chart-title">Funil de Vendas</h3>
+                                 <div id="salesFunnelChart" class="funnel-chart-area">
+                                     <!-- Funnel chart will be rendered here -->
+                                 </div>
+                            </div>
+                        </div>
+
+                        <div class="card-style">
+                            <h3 class="subsection-title">Desempenho por UTM</h3>
+                            <div class="table-responsive">
+                                <table id="salesUtmTable" class="media-summary-table">
+                                    <thead>
+                                        <tr>
+                                            <th>UTM Source</th>
+                                            <th>UTM Medium</th>
+                                            <th>UTM Campaign</th>
+                                            <th>UTM Term</th>
+                                            <th>MQLs</th>
+                                            <th>SALs</th>
+                                            <th>SQLs</th>
+                                            <th>Vendas</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Rows will be populated by TypeScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div id="chartTooltip" class="chart-tooltip" role="tooltip" aria-hidden="true"></div>
+
+    <script type="module" src="index.tsx"></script>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
